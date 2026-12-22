@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>PER: Learning Active Perception for Bimanual Manipulation via Role and Viewpoint Prediction</title>
+<meta name="author" content="Wenjiang Xu, Yanan Hao, Pengfei Yi, Yingjie Ma, Wanting Li">
+<meta name="citation_title" content="PER: Learning Active Perception for Bimanual Manipulation via Role and Viewpoint Prediction">
+<meta name="citation_author" content="Wenjiang Xu">
+<meta name="citation_author" content="Yanan Hao">
+<meta name="citation_author" content="Pengfei Yi">
+<meta name="citation_author" content="Yingjie Ma">
+<meta name="citation_author" content="Wanting Li">
+<meta name="citation_pdf_url" content="https://hea1or.github.io/PER/PER.pdf">
+<link rel="canonical" href="https://hea1or.github.io/PER/">
+<meta name="description" content="A bimanual vision–language–action policy that learns which arm should observe, where to look, and how both arms should move. Explore the method and twelve robot tasks.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="data.js"></script>
+<script defer src="orbit.js"></script>
+<script defer src="method.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 12h8M8 16h6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.77a1.4 1.4 0 0 1 2.13-1.2l12.08 7.24a1.4 1.4 0 0 1 0 2.38L8.13 20.43A1.4 1.4 0 0 1 6 19.23Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7.5 5v14m9-14v14"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14.5 3l-5 18"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M2.5 12h19"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 19 19 5H6m13 0v13"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7.2 10-7.2S22 12 22 12s-3.6 7.2-10 7.2S2 12 2 12Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+<symbol id="jaw" viewBox="0 0 24 24"><path d="M8 3h8v5H8zM8 6H5l-2 6 4 8h2v-7m7-7h3l2 6-4 8h-2v-7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 9.4a8.6 8.6 0 1 1 1.1 8"/></symbol>
+<symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="4.3" transform="rotate(-28 12 12)"/><circle cx="12" cy="12" r="7"/><circle cx="20.5" cy="5.6" r="1.7" fill="currentColor"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></symbol>
+</svg>
+<header><div class="wrap row">
+  <a class="brand" href="#overview"><img src="mark.svg" alt="">PER</a>
+  <nav id="nav"><a href="#overview" class="current">Overview</a><a href="#demos">Demos</a><a href="#collection">Data collection</a><a href="#method">Method</a><a href="#results">Results</a><a href="#transfer">Transfer</a></nav>
+  <a class="pill black paper" href="PER.pdf" target="_blank" rel="noopener"><i data-icon="doc"></i>Paper<i data-icon="go"></i></a>
+  <button id="menu-toggle" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><i data-icon="menu"></i></button>
+</div></header>
+<main>
+<section id="overview">
+ <div class="wrap hero">
+  <div class="copy">
+   <div class="eyebrow">Vision–Language–Action</div>
+   <h1>PER: Learning<br>Active Perception for<br>Bimanual Manipulation<span>via Role and Viewpoint Prediction</span></h1>
+   <div class="byline" aria-label="Authors and affiliations">
+    <div class="paper-authors"><span>Wenjiang Xu<sup>1,2</sup></span>, <span>Yanan Hao<sup>1,2</sup></span>, <span>Pengfei Yi<sup>1,2</sup></span>, <span>Yingjie Ma<sup>1</sup></span>, <span>Wanting Li<sup>1,∗</sup></span></div>
+    <div class="paper-affiliations"><div><sup>1</sup>Institute of Automation, Chinese Academy of Sciences</div><div><sup>2</sup>School of Artificial Intelligence, University of Chinese Academy of Sciences</div><div><sup>∗</sup>Corresponding author</div></div>
+   </div>
+   <p>PER learns which arm should observe, where to look, and how both arms should move together.</p>
+   <div class="actions"><button class="pill black film"><i data-icon="play"></i>Project video</button><a class="pill" href="https://github.com/HEA1OR/PER" target="_blank" rel="noopener" title="PER on GitHub"><i data-icon="code"></i>Code</a><button class="link" id="abstract">Abstract<i data-icon="go"></i></button></div>
+  </div>
+  <div id="hero-player" class="hero-player">
+   <div class="hero-scene orbit" id="first-orbit" aria-label="Interactive Hang Mug simulation. Drag to rotate and scroll to zoom.">
+     <div class="load">Loading Hang Mug…</div>
+   </div>
+   <div class="hero-tools">
+    <button class="round playtoggle" aria-label="Pause replay"><i data-icon="pause"></i></button>
+    <input class="slider" type="range" min="0" max="1" step=".001" value="0" aria-label="Hang Mug timeline">
+    <span class="hint"><i data-icon="orbit"></i><span>Drag to rotate · Scroll to zoom</span></span>
+    <button class="round reset" aria-label="Reset camera" title="Reset camera"><i data-icon="reset"></i></button>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="demos" class="padded">
+ <div class="wrap">
+  <div class="row section-title"><h2>Task demonstrations</h2><div class="switch" id="demo-platform" aria-label="Demonstrations" role="group"><button data-mode="sim" aria-pressed="true">Simulation</button><button data-mode="real" aria-pressed="false">Real world</button></div></div>
+  <div id="tasks" class="tasks" role="group" aria-label="Select a task"></div>
+  <div id="stage">
+   <div id="big">
+    <div id="demo-orbit" class="orbit"><div class="load">Preparing replay…</div></div>
+    <canvas id="focus-camera" hidden></canvas>
+    <div id="view-label"><i data-icon="cube"></i><span>Interactive 3D</span></div>
+    <button class="round expand" title="Expand replay" aria-label="Expand replay"><i data-icon="expand"></i></button>
+    <button class="round reset" aria-label="Reset camera" title="Reset camera"><i data-icon="reset"></i></button>
+    <button id="return-view" hidden>Return to 3D</button>
+    <div id="loading" hidden>Loading…</div>
+   </div>
+   <div class="transport"><button class="round playtoggle" aria-label="Play or pause"><i data-icon="pause"></i></button><span class="time">0:00</span><input class="slider" type="range" min="0" max="1" step=".001" value="0" aria-label="Task timeline"><span class="duration">0:00</span><button class="speed" aria-label="Change playback speed">1×</button></div>
+   <div id="cam-strip" class="cameras">
+    <button data-cam="left"><canvas></canvas><span>Left wrist<i data-icon="expand"></i></span></button>
+    <button data-cam="head"><canvas></canvas><span>Head<i data-icon="expand"></i></span></button>
+    <button data-cam="right"><canvas></canvas><span>Right wrist<i data-icon="expand"></i></span></button>
+   </div>
+  </div>
+  <div class="row demo-note"><span id="trial-note">Select a camera to enlarge its view.</span><button id="compare" class="link">Compare with π₀.₅<i data-icon="go"></i></button></div>
+ </div>
+</section>
+<section id="collection" class="padded">
+ <div class="wrap">
+  <div class="row section-title"><h2>Data collection</h2>
+   <div id="collection-platform" class="switch" role="group" aria-label="Data collection platform">
+    <button data-source="sim" aria-pressed="true">Simulation</button><button data-source="real" aria-pressed="false">Real world</button>
+   </div>
+  </div>
+  <div id="collection-sim">
+   <p class="lead">We keep the manipulation plan fixed across both Hang Mug demonstrations. On the left, the free arm returns home. On the right, it follows the manipulating gripper to capture a close-up view of the interaction.</p>
+   <div id="collection-player">
+    <div class="collection-pair">
+     <figure>
+      <figcaption>Manipulation only</figcaption>
+      <canvas width="640" height="360" aria-label="Head view without cooperative observation"></canvas>
+      <div class="wrist-pair">
+       <div><canvas width="320" height="240"></canvas><span>Left wrist <small></small></span></div>
+       <div><canvas width="320" height="240"></canvas><span>Right wrist <small></small></span></div>
+      </div>
+     </figure>
+     <figure>
+      <figcaption>With observation <b>+obs</b></figcaption>
+      <canvas width="640" height="360" aria-label="Head view with cooperative observation"></canvas>
+      <div class="wrist-pair">
+       <div><canvas width="320" height="240"></canvas><span>Left wrist <small></small></span></div>
+       <div><canvas width="320" height="240"></canvas><span>Right wrist <small></small></span></div>
+      </div>
+     </figure>
+    </div>
+    <div class="transport">
+     <button class="round playtoggle" aria-label="Play or pause both demonstrations"><i data-icon="pause"></i></button>
+     <span class="time">0:00</span><input class="slider" type="range" min="0" max="1" step=".001" value="0" aria-label="Paired demonstrations timeline"><span class="duration"></span>
+     <button class="speed" aria-label="Change demonstration speed">1×</button>
+     <button class="round expand" aria-label="Expand both demonstrations"><i data-icon="expand"></i></button>
+    </div>
+   </div>
+   <div class="row demo-note"><span id="collection-phase"></span><span>Recordings synchronized at each grasp and release.</span></div>
+  </div>
+  <div id="collection-real" hidden>
+   <p class="lead">One operator demonstrates Hang Mug on a dual-Piper robot. As the operator moves the mug, the other arm automatically tracks the manipulating gripper. The inset shows the operator’s view.</p>
+   <video muted playsinline loop controls preload="none" data-src="media/collection-real.mp4" aria-label="Real-world Hang Mug data collection with the operator’s view inset"></video>
+  </div>
+ </div>
+</section>
+<section id="method" class="padded tint">
+ <div class="wrap">
+  <div class="eyebrow">Method</div>
+  <div class="row section-title"><h2>From viewpoints to actions</h2><button class="link" data-figure="architecture">View original Fig. 2<i data-icon="expand"></i></button></div>
+  <p class="lead">A grasped object can block the wrist camera just when alignment matters most. PER learns to move the other wrist alongside the manipulating gripper. When a task needs both grippers, both arms can manipulate together.</p>
+  <div class="flow-shell">
+   <div class="row flow-bar"><div class="switch" id="modes" role="group" aria-label="Policy stage"><button data-flow="infer" aria-pressed="true">Inference</button><button data-flow="early" aria-pressed="false">Training · 1–15k</button><button data-flow="late" aria-pressed="false">Training · 15–20k</button></div><button class="round" id="pause-flow" aria-label="Pause animation"><i data-icon="pause"></i></button></div>
+   <div id="flow">
+    <svg id="paper-map" viewBox="0 0 1900 648" role="img" aria-label="PER architecture from Figure 2. Select a module to follow its data flow.">
+     <image width="1900" height="648"/><g></g>
+    </svg>
+    <svg id="paper-lens" aria-hidden="true" viewBox="0 0 1900 648">
+     <defs><clipPath id="lens-bounds"><rect/></clipPath></defs>
+     <image width="1900" height="648" clip-path="url(#lens-bounds)"/><g clip-path="url(#lens-bounds)"></g>
+    </svg>
+   </div>
+   <div class="flow-foot"><div class="flow-pages" role="group" aria-label="Select a step"></div><div id="flow-step"></div><div id="flow-detail"></div></div>
+  </div>
+  <div class="role-section">
+   <div class="row section-title"><h3>Role changes in Hang Mug</h3><button class="link" data-figure="reference">Viewpoint geometry<i data-icon="expand"></i></button></div>
+   <div class="phases" role="group" aria-label="Loop a phase"><button data-phase="0" aria-pressed="true">Full task</button><button data-phase="1">Move mug</button><button data-phase="2">Both arms</button><button data-phase="3">Approach rack</button></div>
+   <div id="role-player">
+    <div class="sequence"><div class="trace-view"><canvas id="trace-head"></canvas><span id="step"></span></div>
+    <div class="transport"><button class="round playtoggle" aria-label="Play or pause"><i data-icon="pause"></i></button><input class="slider" type="range" min="0" max="1" step=".001" value="0" aria-label="Role timeline"><span id="count"></span></div></div>
+    <div class="reading">
+     <div class="row"><strong>Observation score</strong><span id="observer"></span></div>
+     <div id="plot"></div><div class="row legend"><span>Left arm <b id="lv"></b></span><span>Right arm <b id="rv"></b></span></div>
+     <div id="angles"></div><p id="phase-note"></p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="padded" id="results">
+ <div class="wrap"><div class="eyebrow">Results</div>
+  <div class="row section-title"><h2>Task success rates</h2><div class="switch" id="table-platform" role="group" aria-label="Results platform"><button data-mode="sim" aria-pressed="true">Simulation</button><button data-mode="real" aria-pressed="false">Real world</button></div></div>
+  <p class="lead">PER achieves the highest mean success rate in both simulation and real-world experiments. Each task contributes equally to the mean, with 100 trials per policy, task and setting.</p>
+  <div class="scoreboard"><div class="row table-bar"><h3 id="platform"></h3><select id="task" aria-label="Results by task"></select></div><div id="scores"></div>
+  <p class="footnote"><b>+obs</b> denotes demonstrations with cooperative observation. Rows without +obs use manipulation-only demonstrations. Clean scenes follow the training distribution. Randomized scenes add distractors and vary object placement, with additional lighting changes in simulation.</p></div>
+  <div class="response"><button data-figure="heatmaps" class="zoom"><img loading="lazy" style="width:100%;height:auto" alt="Action sensitivity across three views of Hang Mug" src="assets/heatmaps.webp"><i data-icon="expand"></i></button>
+   <article><h3>Which visual cues guide manipulation?</h3><p>As the handle approaches the rack, PER responds to the mug near the grasping fingers in the observing wrist view and to the handle–rack gap in the manipulating wrist view.</p><p>Warmer colors indicate a larger change in the manipulating arm’s output when an image patch is blurred. The three policies share a scale within each view.</p></article>
+  </div>
+ </div>
+</section>
+<section id="transfer" class="padded tint">
+ <div class="wrap"><div class="eyebrow">Transfer</div>
+  <div class="row section-title"><h2>From ALOHA to Piper</h2><button data-figure="transfer" class="link">Transfer curves<i data-icon="expand"></i></button></div>
+  <p class="lead">On simulated Hang Mug, pretraining PER on ALOHA-AgileX improves mean success on dual Piper by 5–8.5 percentage points over Piper-only training across all five demonstration budgets.</p>
+  <div class="pair">
+   <figure><div><canvas id="source-robot"></canvas></div><figcaption>ALOHA-AgileX<span>Source · Clean</span></figcaption></figure>
+   <figure><div><video id="piper" muted playsinline loop preload="none" data-src="media/piper.mp4"></video></div><figcaption>Dual Piper<span>Transfer · Randomized</span></figcaption></figure>
+  </div>
+  <div class="row demo-note"><span>Two successful rollouts. The Piper policy was fine-tuned on 10 demonstrations.</span><button id="transfer-toggle" class="link"><i data-icon="pause"></i>Pause both</button></div>
+ </div>
+</section>
+</main>
+<footer><div class="wrap row"><a href="#overview" class="brand"><img src="mark.svg" alt="">PER</a><div class="actions"><a href="PER.pdf" target="_blank" rel="noopener">Paper</a><button class="film">Video</button><a href="PER-code.zip" download>Download code (.zip)</a></div><a href="#overview" class="link">Back to top ↑</a></div></footer>
+<dialog id="viewer" aria-labelledby="dialog-title"><div class="row dialog-head"><h3 id="dialog-title"></h3><button class="round" aria-label="Close" id="dismiss"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
+</body>
+</html>
